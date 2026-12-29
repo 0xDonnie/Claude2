@@ -1,16 +1,18 @@
 <#
 .SYNOPSIS
-  Removes the "Claude 2" shortcut and launcher. Keeps the second account's data.
+  Removes the shortcut and launcher of an extra Claude. Keeps that account's data.
+.PARAMETER Number
+  Which extra Claude to remove, from 2 to 9. The default is 2.
 #>
 [CmdletBinding()]
-param()
+param([ValidateRange(2, 9)][int]$Number = 2)
 
 $ErrorActionPreference = 'Stop'
-$installDir = Join-Path $env:LOCALAPPDATA 'ClaudeAccount2'
+$installDir = Join-Path $env:LOCALAPPDATA "ClaudeAccount$Number"
 $files = @(
-    (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Claude 2.lnk')
-    (Join-Path $installDir 'Start-Claude2.ps1')
-    (Join-Path $installDir 'claude2.ico')
+    (Join-Path ([Environment]::GetFolderPath('Desktop')) "Claude $Number.lnk")
+    (Join-Path $installDir "Start-Claude$Number.ps1")
+    (Join-Path $installDir "claude$Number.ico")
 )
 $files | Where-Object { Test-Path -LiteralPath $_ } | ForEach-Object { Remove-Item -LiteralPath $_ }
 
@@ -19,7 +21,7 @@ if ((Test-Path -LiteralPath $installDir) -and -not (Get-ChildItem -LiteralPath $
     Remove-Item -LiteralPath $installDir
 }
 
-'Claude 2 launcher removed. The second account''s data is still in:'
-"  $(Join-Path $env:APPDATA 'Claude-Account2')"
-"  $(Join-Path $env:USERPROFILE '.claude-account2')"
-'Close Claude 2 and delete those two folders by hand if you no longer want them.'
+"Claude $Number launcher removed. That account's data is still in:"
+"  $(Join-Path $env:APPDATA "Claude-Account$Number")"
+"  $(Join-Path $env:USERPROFILE ".claude-account$Number")"
+"Close Claude $Number and delete those two folders by hand if you no longer want them."

@@ -18,9 +18,19 @@ You need Windows 10 or 11 with [Claude Desktop](https://claude.com/download) alr
 
 You can delete the extracted folder afterwards.
 
+## A third Claude, or more
+
+Double-click `Install-Claude3.cmd` to add a "Claude 3" icon with its own account. It uses its own folders, so Claude and Claude 2 stay as they are. For more, up to 9, run this from the extracted folder with the number you want:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Install.ps1 -Number 4
+```
+
+The rest of this page says "Claude 2". For another one, change the 2 in the names of the folders and files to its number, and add `-Number 3` (or your number) to the commands.
+
 ## First sign-in
 
-Do this once per PC. The sign-in link normally opens the first Claude window, which can sign your first account out, so the link has to be opened somewhere else.
+Do this once per PC for each extra Claude, and keep only the window you are signing in to waiting for a code. The sign-in link normally opens the first Claude window, which can sign your first account out, so the link has to be opened somewhere else.
 
 1. In the **Claude 2** window, type the email of the second account and continue with email. Avoid the Google button, which may send you back to the first app.
 2. In the email you receive, do not click the sign-in button. Right-click it and copy the link address.

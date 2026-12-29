@@ -14,6 +14,8 @@ $desktop = [Environment]::GetFolderPath('Desktop')
 New-Item -ItemType Directory -Force $desktop | Out-Null
 $lnk = Join-Path $desktop 'Claude 2.lnk'
 # The test installs and removes this shortcut, so never run it over a real one.
+$lnk3 = Join-Path $desktop 'Claude 3.lnk'
+if (Test-Path $lnk3) { throw "'$lnk3' already exists: run this test on a PC without Claude 3 installed." }
 if (Test-Path $lnk) { throw "'$lnk' already exists: run this test on a PC without Claude 2 installed." }
 $installed = Join-Path $env:LOCALAPPDATA 'ClaudeAccount2'
 
@@ -57,6 +59,26 @@ Assert ($out[1] -eq "$env:USERPROFILE\.claude-account2") 'own Claude Code folder
 Assert ($env:CLAUDE_CONFIG_DIR -eq 'original') 'caller environment unchanged'
 Assert ((& "$installed\Start-Claude2.ps1" -Check) -like 'SEPARATE*') 'check after start'
 Get-Process Claude | Where-Object Path -eq "$box\pkg\app\Claude.exe" | Stop-Process
+
+# A third Claude must be separate from the second and leave it alone.
+$before = @(Get-ChildItem $installed -File) + @(Get-Item $lnk) | Get-FileHash | ForEach-Object Hash
+Remove-Item "$box\pkg\app\out.txt"
+$installed3 = Join-Path $env:LOCALAPPDATA 'ClaudeAccount3'
+& "$root\Install.ps1" -Number 3
+$s3 = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk3)
+Assert ($s3.Arguments -like "*$installed3\Start-Claude3.ps1`" -Number 3") 'Claude 3 shortcut points to its own launcher'
+& "$installed3\Start-Claude3.ps1" -Number 3
+for ($i = 0; $i -lt 40 -and -not (Test-Path "$box\pkg\app\out.txt"); $i++) { Start-Sleep -Milliseconds 250 }
+$out = Get-Content "$box\pkg\app\out.txt"
+Assert ($out[0] -eq "--user-data-dir=$env:APPDATA\Claude-Account3") 'Claude 3 has its own data folder'
+Assert ($out[1] -eq "$env:USERPROFILE\.claude-account3") 'Claude 3 has its own Claude Code folder'
+Assert ((& "$installed3\Start-Claude3.ps1" -Number 3 -Check) -like 'SEPARATE: Claude 3*') 'check sees Claude 3'
+Assert ((& "$installed\Start-Claude2.ps1" -Check) -like 'NOT RUNNING*') 'check does not mistake Claude 3 for Claude 2'
+Get-Process Claude | Where-Object Path -eq "$box\pkg\app\Claude.exe" | Stop-Process
+& "$root\Uninstall.ps1" -Number 3
+Assert (-not (Test-Path $lnk3) -and -not (Test-Path $installed3)) 'Claude 3 removed'
+$after = @(Get-ChildItem $installed -File) + @(Get-Item $lnk) | Get-FileHash | ForEach-Object Hash
+Assert ("$before" -eq "$after") 'Claude 2 untouched by installing and removing Claude 3'
 
 $data = New-Item -ItemType Directory -Force "$env:APPDATA\Claude-Account2"
 & "$root\Uninstall.ps1"

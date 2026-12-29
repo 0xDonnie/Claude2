@@ -18,9 +18,19 @@ Servono Windows 10 o 11 e [Claude Desktop](https://claude.com/download) già ins
 
 Dopo puoi cancellare la cartella estratta.
 
+## Un terzo Claude, o più
+
+Fai doppio clic su `Install-Claude3.cmd` per aggiungere l'icona "Claude 3" con il suo account. Usa cartelle sue, quindi Claude e Claude 2 restano come sono. Per averne altri, fino a 9, esegui dalla cartella estratta questo comando con il numero che vuoi:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Install.ps1 -Number 4
+```
+
+Il resto della pagina parla di "Claude 2". Per un altro, cambia il 2 nei nomi di cartelle e file con il suo numero e aggiungi `-Number 3` (o il tuo numero) ai comandi.
+
 ## Primo accesso
 
-Si fa una volta sola per ogni PC. Il link di accesso di solito si apre nella prima finestra di Claude e può far uscire il primo account, quindi va aperto altrove.
+Si fa una volta sola per ogni PC e per ogni Claude in più. Lascia in attesa del codice solo la finestra in cui stai entrando. Il link di accesso di solito si apre nella prima finestra di Claude e può far uscire il primo account, quindi va aperto altrove.
 
 1. Nella finestra di **Claude 2** scrivi l'email del secondo account e continua con l'email. Evita il pulsante Google, che potrebbe rimandarti alla prima app.
 2. Nell'email che ricevi non cliccare il pulsante di accesso. Fai clic destro e copia l'indirizzo del link.

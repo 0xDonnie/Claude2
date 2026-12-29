@@ -1,11 +1,13 @@
 <#
 .SYNOPSIS
-  Installs the "Claude 2" launcher and puts its shortcut on the desktop.
+  Installs the launcher for an extra Claude and puts its shortcut on the desktop.
 .DESCRIPTION
   No administrator rights needed. Does not modify Claude Desktop or your account data.
+.PARAMETER Number
+  Which extra Claude to install, from 2 to 9. The default is 2. Each one is independent.
 #>
 [CmdletBinding()]
-param()
+param([ValidateRange(2, 9)][int]$Number = 2)
 
 $ErrorActionPreference = 'Stop'
 
@@ -17,9 +19,9 @@ if (-not $exe) {
     throw 'Claude Desktop was not found. Install it from https://claude.com/download, then run this again.'
 }
 
-$installDir = Join-Path $env:LOCALAPPDATA 'ClaudeAccount2'
+$installDir = Join-Path $env:LOCALAPPDATA "ClaudeAccount$Number"
 New-Item -ItemType Directory -Force -Path $installDir | Out-Null
-$launcher = Join-Path $installDir 'Start-Claude2.ps1'
+$launcher = Join-Path $installDir "Start-Claude$Number.ps1"
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Start-Claude2.ps1') -Destination $launcher -Force
 Unblock-File -LiteralPath $launcher
 
@@ -43,7 +45,7 @@ try {
     $w.Write([uint32]$bytes.Length); $w.Write([uint32]22)
     $w.Write($bytes); $w.Flush()
 
-    $iconFile = Join-Path $installDir 'claude2.ico'
+    $iconFile = Join-Path $installDir "claude$Number.ico"
     [System.IO.File]::WriteAllBytes($iconFile, $ico.ToArray())
     $icon = "$iconFile,0"
 }
@@ -51,14 +53,14 @@ catch {
     Write-Warning "Could not copy the icon, using the one inside Claude: $($_.Exception.Message)"
 }
 
-$shortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Claude 2.lnk'
+$shortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) "Claude $Number.lnk"
 $s = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
 $s.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-$s.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$launcher`""
+$s.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$launcher`" -Number $Number"
 $s.WorkingDirectory = $env:USERPROFILE
 $s.IconLocation = $icon
-$s.Description = 'Claude Desktop, second account'
+$s.Description = "Claude Desktop, account $Number"
 $s.Save()
 
 "Done. Shortcut created: $shortcut"
-'Read "First sign-in" in the README before you sign in to the second account.'
+'Read "First sign-in" in the README before you sign in to the new account.'

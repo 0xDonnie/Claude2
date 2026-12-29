@@ -1,21 +1,26 @@
 <#
 .SYNOPSIS
-  Opens a second Claude Desktop window with its own account ("Claude 2").
+  Opens an extra Claude Desktop window with its own account ("Claude 2", "Claude 3"...).
+.PARAMETER Number
+  Which extra Claude to open, from 2 to 9. The default is 2.
 .PARAMETER Check
-  Does not start anything: tells you whether Claude 2 is running separately.
+  Does not start anything: tells you whether that Claude is running separately.
 #>
 [CmdletBinding()]
-param([switch]$Check)
+param(
+    [ValidateRange(2, 9)][int]$Number = 2,
+    [switch]$Check
+)
 
 $ErrorActionPreference = 'Stop'
-$dataDir   = Join-Path $env:APPDATA 'Claude-Account2'
-$configDir = Join-Path $env:USERPROFILE '.claude-account2'
+$dataDir   = Join-Path $env:APPDATA "Claude-Account$Number"
+$configDir = Join-Path $env:USERPROFILE ".claude-account$Number"
 
 if ($Check) {
     $running = Get-CimInstance Win32_Process -Filter "Name='claude.exe'" |
-        Where-Object { $_.CommandLine -like '*Claude-Account2*' }
-    if ($running) { 'SEPARATE: Claude 2 is running with its own data folder.' }
-    else { 'NOT RUNNING: no Claude window is using the Claude 2 data folder.' }
+        Where-Object { $_.CommandLine -like "*Claude-Account$Number*" }
+    if ($running) { "SEPARATE: Claude $Number is running with its own data folder." }
+    else { "NOT RUNNING: no Claude window is using the Claude $Number data folder." }
     return
 }
 
@@ -43,6 +48,6 @@ catch {
     # The shortcut runs hidden, so an error has to be shown in a window.
     if ($env:CLAUDE2_NO_DIALOG) { throw }
     Add-Type -AssemblyName System.Windows.Forms
-    [void][System.Windows.Forms.MessageBox]::Show($_.Exception.Message, 'Claude 2')
+    [void][System.Windows.Forms.MessageBox]::Show($_.Exception.Message, "Claude $Number")
     exit 1
 }
